@@ -13,7 +13,8 @@ export interface OpenPosition {
   profit_percentage: number;
   longcode: string;
   underlying_symbol: string;
-  barrier: string | undefined;
+  /** The proposal_open_contract schema allows null here. */
+  barrier: string | null | undefined;
   currency: string;
   date_start: number;
   date_expiry: number;

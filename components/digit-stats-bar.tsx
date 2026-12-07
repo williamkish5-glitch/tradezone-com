@@ -1,7 +1,10 @@
 'use client';
 
+import { Localize } from '@deriv-com/translations';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { formatPercent } from '@/lib/locale-format';
+import { useAppTranslations } from '@/components/custom/i18n-provider';
 import type { DigitStats } from '../lib/types';
 
 interface DigitStatsBarProps {
@@ -15,13 +18,14 @@ export function DigitStatsBar({
   selectedDigit,
   onDigitSelect,
 }: DigitStatsBarProps) {
+  const { locale } = useAppTranslations();
   const maxPct = Math.max(...digitStats.percentages);
   const minPct = Math.min(...digitStats.percentages);
 
   return (
     <div className="h-full flex flex-col min-h-0">
       <span className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">
-        Last digit prediction
+        <Localize i18n_default_text="Last digit prediction" />
       </span>
       <div className="flex-1 flex items-center min-h-0">
         <div className="grid grid-cols-5 gap-1.5 sm:gap-3 place-items-center w-full">
@@ -50,7 +54,7 @@ export function DigitStatsBar({
                   !isHighest && !isLowest && 'text-muted-foreground'
                 )}
               >
-                {pct.toFixed(1)}%
+                {formatPercent(pct, 1, locale)}
               </span>
             </div>
           );

@@ -1,6 +1,8 @@
 'use strict';
 
 import type { OpenPosition } from '@/hooks/use-open-positions';
+import { formatSignedAmount, isGainPosition } from '@/lib/locale-format';
+import { openPositionProfit } from '@/lib/position-amounts';
 
 /**
  * Contract marker types supported by SmartCharts.
@@ -81,11 +83,9 @@ function getMarkerDirection(contractType: string): MarkerDirection {
  * Formats profit/loss text for display on the chart marker.
  * Returns null if profit is not a valid number.
  */
-function formatProfitLossText(profit: string, currency: string): string | null {
-  const numericProfit = parseFloat(profit);
-  if (isNaN(numericProfit)) return null;
-  const sign = numericProfit > 0 ? '+' : '';
-  return `${sign}${numericProfit.toFixed(2)} ${currency}`;
+function formatProfitLossText(profit: number, currency: string, locale: string): string | null {
+  if (isNaN(profit)) return null;
+  return `${formatSignedAmount(profit, locale)} ${currency}`;
 }
 
 /**
@@ -105,11 +105,13 @@ function formatProfitLossText(profit: string, currency: string): string | null {
  * @param isLastContract - Whether this is the most-recently started contract
  *                         (receives the expanded startTime line)
  * @param isMobile       - Adjusts contractMarkerLeftPadding (10 vs 100)
+ * @param locale         - BCP-47 locale for the profit/loss text
  */
 export function calculateMarkerFromPosition(
   position: OpenPosition,
-  isLastContract = false,
-  isMobile = false
+  isLastContract: boolean,
+  isMobile: boolean,
+  locale: string
 ): ContractMarker | null {
   if (!position.date_start) return null;
 
@@ -117,13 +119,15 @@ export function calculateMarkerFromPosition(
   const tickCount = position.tick_count ?? 0;
   const type = getMarkerContractType(contractType, tickCount);
   const direction = getMarkerDirection(contractType);
-  const profitAndLossText = formatProfitLossText(position.profit, position.currency);
+  // Parsed once, the same way every other profit display parses it, so the
+  // marker's text and its colour can never disagree.
+  const profit = openPositionProfit(position);
+  const profitAndLossText = formatProfitLossText(profit, position.currency, locale);
 
   const entrySpotTime = position.entry_tick_time ?? position.date_start;
   const entrySpotQuote = position.entry_spot ?? null;
 
-  const profit = parseFloat(position.profit);
-  const isProfit = isNaN(profit) ? true : profit >= 0;
+  const isProfit = isGainPosition(profit, position.profit_percentage);
   const isRunning = !position.is_sold && !position.is_expired;
 
   const contractMarkerLeftPadding = isMobile ? 10 : 100;
@@ -288,7 +292,8 @@ export function calculateMarkerFromPosition(
 export function calculateContractMarkers(
   positions: OpenPosition[],
   activeSymbol: string | undefined,
-  isMobile = false
+  isMobile: boolean,
+  locale: string
 ): ContractMarker[] {
   if (!activeSymbol || positions.length === 0) return [];
 
@@ -306,7 +311,7 @@ export function calculateContractMarkers(
   const markers: ContractMarker[] = [];
 
   for (let i = 0; i < sorted.length; i++) {
-    const marker = calculateMarkerFromPosition(sorted[i], i === 0, isMobile);
+    const marker = calculateMarkerFromPosition(sorted[i], i === 0, isMobile, locale);
     if (marker) markers.push(marker);
   }
 

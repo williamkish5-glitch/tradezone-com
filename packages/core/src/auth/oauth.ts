@@ -36,12 +36,31 @@ async function buildPkceParams(config: AuthConfig): Promise<URLSearchParams> {
 }
 
 /**
+ * Append partner attribution + language params shared by login and sign-up.
+ * `lang` mirrors deriv-api-v2's redirectToLogin/SignUp so Deriv's home app
+ * opens in the same language the user selected in the template.
+ */
+function appendAttributionParams(params: URLSearchParams, config: AuthConfig): void {
+  if (config.affiliateToken) {
+    const tokenParam = config.affiliateTokenParam ?? 't';
+    params.set(tokenParam, config.affiliateToken);
+  }
+  if (config.utmSource) params.set('utm_source', config.utmSource);
+  if (config.utmMedium) params.set('utm_medium', config.utmMedium);
+  if (config.utmCampaign) params.set('utm_campaign', config.utmCampaign);
+  if (config.lang) params.set('lang', config.lang.toUpperCase());
+}
+
+/**
  * Build the OAuth 2.0 login authorization URL with PKCE parameters.
- * Login uses standard PKCE params only — no affiliate/UTM params.
+ * Includes optional partner attribution params (affiliate token, utm_*) when
+ * present in config — so attribution carries through if the user clicks Login
+ * then signs up from Deriv's home page — plus `lang` when provided.
  * Stores CSRF token and code verifier in sessionStorage.
  */
 export async function buildAuthorizationUrl(config: AuthConfig): Promise<string> {
   const params = await buildPkceParams(config);
+  appendAttributionParams(params, config);
   return `${getAuthBaseUrl()}/auth?${params.toString()}`;
 }
 
@@ -49,22 +68,13 @@ export async function buildAuthorizationUrl(config: AuthConfig): Promise<string>
  * Build the OAuth 2.0 sign-up authorization URL.
  * Includes prompt=registration (required to show the Deriv registration form)
  * and optional partner attribution params forwarded using the exact parameter
- * name from the referral link (t, affiliate_token, sidi, or ca).
+ * name from the referral link (t, affiliate_token, sidi, or ca), plus `lang`.
  * Stores CSRF token and code verifier in sessionStorage.
  */
 export async function buildSignUpUrl(config: AuthConfig): Promise<string> {
   const params = await buildPkceParams(config);
-
   params.set('prompt', 'registration');
-
-  if (config.affiliateToken) {
-    const tokenParam = config.affiliateTokenParam ?? 't';
-    params.set(tokenParam, config.affiliateToken);
-  }
-  if (config.utmSource)   params.set('utm_source', config.utmSource);
-  if (config.utmMedium)   params.set('utm_medium', config.utmMedium);
-  if (config.utmCampaign) params.set('utm_campaign', config.utmCampaign);
-
+  appendAttributionParams(params, config);
   return `${getAuthBaseUrl()}/auth?${params.toString()}`;
 }
 
@@ -247,7 +257,7 @@ export function cleanupUrl(baseUrl: string): void {
 
   const url = new URL(window.location.href);
   const paramsToRemove = ['code', 'state', 'scope', 'error', 'error_description'];
-  paramsToRemove.forEach((param) => url.searchParams.delete(param));
+  paramsToRemove.forEach(param => url.searchParams.delete(param));
 
   window.history.replaceState(window.history.state, '', url.pathname + url.search);
 }

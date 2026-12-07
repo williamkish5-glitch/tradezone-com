@@ -1,11 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Localize } from '@deriv-com/translations';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { OpenPosition } from '@/hooks/use-open-positions';
 import { getSymbolDisplayName } from '@/lib/active-symbols-display-names';
+import { useAppTranslations } from '@/components/custom/i18n-provider';
+import { formatAmount, formatSignedAmount, isGainPosition } from '@/lib/locale-format';
+import { openPositionProfit } from '@/lib/position-amounts';
 
 interface OpenPositionCardProps {
   pos: OpenPosition;
@@ -60,9 +64,10 @@ export function OpenPositionCard({
   onSell,
   contractTypeLabels,
 }: OpenPositionCardProps) {
+  const { localize, locale } = useAppTranslations();
   const { label: dirLabel } = getDirectionDisplay(pos.contract_type, contractTypeLabels);
-  const profit = parseFloat(pos.profit);
-  const isProfit = profit >= 0;
+  const profit = openPositionProfit(pos);
+  const isProfit = isGainPosition(profit, pos.profit_percentage);
   const bidPrice = parseFloat(pos.bid_price);
   const buyPrice = parseFloat(pos.buy_price);
   const payout = parseFloat(pos.payout);
@@ -106,39 +111,46 @@ export function OpenPositionCard({
       {/* Row 4–5: Stats grid */}
       <div className="grid grid-cols-2 gap-x-4 gap-y-3">
         <div>
-          <p className="text-xs text-muted-foreground mb-0.5">Total profit/loss:</p>
+          <p className="text-xs text-muted-foreground mb-0.5">
+            <Localize i18n_default_text="Total profit/loss:" />
+          </p>
           <p
             className={cn(
               'text-base font-bold flex items-center gap-1',
               isProfit ? 'text-emerald-500' : 'text-destructive'
             )}
           >
-            {isProfit ? '+' : ''}
-            {profit.toFixed(2)}
+            {formatSignedAmount(profit, locale)}
             <span className={cn('text-sm', isProfit ? 'text-emerald-500' : 'text-destructive')}>
               {isProfit ? '▲' : '▼'}
             </span>
           </p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground mb-0.5">Contract value:</p>
+          <p className="text-xs text-muted-foreground mb-0.5">
+            <Localize i18n_default_text="Contract value:" />
+          </p>
           <p
             className={cn(
               'text-base font-bold flex items-center gap-1',
               isProfit ? 'text-emerald-500' : 'text-destructive'
             )}
           >
-            {bidPrice.toFixed(2)}
+            {formatAmount(bidPrice, locale)}
             <span className={cn('text-sm', isProfit ? 'text-emerald-500' : 'text-destructive')}>{isProfit ? '▲' : '▼'}</span>
           </p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground mb-0.5">Stake:</p>
-          <p className="text-base font-bold text-foreground">{buyPrice.toFixed(2)}</p>
+          <p className="text-xs text-muted-foreground mb-0.5">
+            <Localize i18n_default_text="Stake:" />
+          </p>
+          <p className="text-base font-bold text-foreground">{formatAmount(buyPrice, locale)}</p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground mb-0.5">Potential payout:</p>
-          <p className="text-base font-bold text-foreground">{payout.toFixed(2)}</p>
+          <p className="text-xs text-muted-foreground mb-0.5">
+            <Localize i18n_default_text="Potential payout:" />
+          </p>
+          <p className="text-base font-bold text-foreground">{formatAmount(payout, locale)}</p>
         </div>
       </div>
 
@@ -149,7 +161,7 @@ export function OpenPositionCard({
         disabled={isSelling || pos.is_valid_to_sell !== 1}
         onClick={() => onSell(pos.contract_id, pos.bid_price)}
       >
-        {isSelling ? 'Selling...' : 'Sell'}
+        {isSelling ? localize('Selling...') : localize('Sell')}
       </Button>
     </div>
   );

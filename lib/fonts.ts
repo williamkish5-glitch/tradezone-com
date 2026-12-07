@@ -1,15 +1,4 @@
-import {
-  Inter,
-  Roboto,
-  Poppins,
-  DM_Sans,
-  Lato,
-  Nunito,
-  Open_Sans,
-  Montserrat,
-  Raleway,
-  Source_Sans_3,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
  * Inter is the default font for all template apps.
@@ -23,20 +12,58 @@ import {
  * Preview mode applies font dynamically via postMessage in
  * hooks/use-preview-branding.ts by switching the next/font className
  * on a wrapper element (see FONT_CLASS_MAP below).
+ *
+ * Every font is self-hosted so `next build` never fetches from Google Fonts.
+ * `../app/fonts/` resolves to the root `app/fonts/` in the monorepo and to the
+ * template's own `app/fonts/` in an assembled partner app, so both must hold the files.
  */
-export const inter = Inter({ subsets: ['latin'] });
+export const inter = localFont({
+  src: [{ path: '../app/fonts/inter-latin-variable.woff2', weight: '100 900', style: 'normal' }],
+});
 
-// All supported app-builder fonts, pre-loaded at build time via next/font.
-// Variable fonts don't require an explicit weight; non-variable ones do.
-const roboto     = Roboto(      { subsets: ['latin'] });
-const poppins    = Poppins(     { subsets: ['latin'], weight: ['400', '500', '600', '700'] });
-const dmSans     = DM_Sans(     { subsets: ['latin'] });
-const lato       = Lato(        { subsets: ['latin'], weight: ['400', '700'] });
-const nunito     = Nunito(      { subsets: ['latin'] });
-const openSans   = Open_Sans(   { subsets: ['latin'] });
-const montserrat = Montserrat(  { subsets: ['latin'] });
-const raleway    = Raleway(     { subsets: ['latin'] });
-const sourceSans3 = Source_Sans_3({ subsets: ['latin'] });
+const roboto = localFont({
+  src: [{ path: '../app/fonts/roboto-latin-variable.woff2', weight: '100 900', style: 'normal' }],
+});
+
+const poppins = localFont({
+  src: [
+    { path: '../app/fonts/poppins-latin-400.woff2', weight: '400', style: 'normal' },
+    { path: '../app/fonts/poppins-latin-500.woff2', weight: '500', style: 'normal' },
+    { path: '../app/fonts/poppins-latin-600.woff2', weight: '600', style: 'normal' },
+    { path: '../app/fonts/poppins-latin-700.woff2', weight: '700', style: 'normal' },
+  ],
+});
+
+const dmSans = localFont({
+  src: [{ path: '../app/fonts/dm-sans-latin-variable.woff2', weight: '100 1000', style: 'normal' }],
+});
+
+const lato = localFont({
+  src: [
+    { path: '../app/fonts/lato-latin-400.woff2', weight: '400', style: 'normal' },
+    { path: '../app/fonts/lato-latin-700.woff2', weight: '700', style: 'normal' },
+  ],
+});
+
+const nunito = localFont({
+  src: [{ path: '../app/fonts/nunito-latin-variable.woff2', weight: '200 1000', style: 'normal' }],
+});
+
+const openSans = localFont({
+  src: [{ path: '../app/fonts/open-sans-latin-variable.woff2', weight: '300 800', style: 'normal' }],
+});
+
+const montserrat = localFont({
+  src: [{ path: '../app/fonts/montserrat-latin-variable.woff2', weight: '100 900', style: 'normal' }],
+});
+
+const raleway = localFont({
+  src: [{ path: '../app/fonts/raleway-latin-variable.woff2', weight: '100 900', style: 'normal' }],
+});
+
+const sourceSans3 = localFont({
+  src: [{ path: '../app/fonts/source-sans-3-latin-variable.woff2', weight: '200 900', style: 'normal' }],
+});
 
 /**
  * Maps app-builder font display names to their next/font className.

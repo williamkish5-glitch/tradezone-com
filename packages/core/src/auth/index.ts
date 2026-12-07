@@ -18,7 +18,7 @@ export {
   logout,
 } from './accounts';
 
-export { parseReferralLink } from './referral';
+export { parseReferralLink, parseLandingParams, resolveReferralViaProxy } from './referral';
 
 export {
   generateRandomBase64url,
